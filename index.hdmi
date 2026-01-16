@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COSTUME CTRL // 衣裳管理システム</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #141414;
+            --bg-card: #1a1a1a;
+            --bg-elevated: #222222;
+            --accent-yellow: #f5c518;
+            --accent-amber: #ff9500;
+            --text-primary: #e8e8e8;
+            --text-secondary: #888888;
+            --text-muted: #555555;
+            --border-color: #333333;
+            --danger: #ff3b3b;
+            --success: #00c853;
+            --info: #00b4d8;
+            --warning: #ffb300;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Noto Sans JP', sans-serif;
+            min-height: 100vh;
+            background-image: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 50px,
+                    rgba(255,255,255,0.01) 50px,
+                    rgba(255,255,255,0.01) 51px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 50px,
+                    rgba(255,255,255,0.01) 50px,
+                    rgba(255,255,255,0.01) 51px
+                );
+        }
+
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* ===== AUTH SCREEN ===== */
+        #authScreen {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .auth-container {
+            text-align: center;
+            padding: 60px 40px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .auth-container::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: 20px;
+            right: 20px;
+            height: 3px;
+            background: repeating-linear-gradient(
+                90deg,
+                var(--accent-yellow) 0px,
+                var(--accent-yellow) 20px,
+                var(--bg-primary) 20px,
+                var(--bg-primary) 40px
+            );
+        }
+
+        .system-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--accent-yellow);
+            letter-spacing: 4px;
+            margin-bottom: 8px;
+        }
+
+        .main-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 40px;
+        }
+
+        .login-btn {
+            background: var(--accent-yellow);
+            color: var(--bg-primary);
+            border: none;
+            padding: 16px 48px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-btn:hover {
+            background: var(--accent-amber);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(245, 197, 24, 0.3);
+        }
+
+        .login-btn i { margin-right: 8px; }
+
+        /* ===== MAIN SCREEN ===== */
+        #mainScreen {
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            display: none;
+        }
+
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--accent-yellow);
+            margin-bottom: 24px;
+        }
+
+        .header-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title .icon {
+            color: var(--accent-yellow);
+            font-size: 1.2rem;
+        }
+
+        .cast-count {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            background: var(--bg-card);
+            padding: 4px 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 8px 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: var(--danger);
+            color: var(--bg-primary);
+        }
+
+        /* ===== CAST GRID ===== */
+        .section-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--accent-yellow);
+            letter-spacing: 3px;
+            padding: 8px 0;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-label::before {
+            content: '//';
+            color: var(--text-muted);
+        }
+
+        .cast-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+
+        .cast-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 18px 20px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cast-btn::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--accent-yellow);
+            transform: scaleY(0);
+            transition: transform 0.15s ease;
+        }
+
+        .cast-btn:hover {
+            background: var(--bg-elevated);
+            border-color: var(--accent-yellow);
+        }
+
+        .cast-btn:hover::before {
+            transform: scaleY(1);
+        }
+
+        .cast-group {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            color: var(--accent-yellow);
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+            opacity: 0.8;
+        }
+
+        .cast-name {
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: 0.5px;
+            line-height: 1.3;
+            color: #ffffff;
+        }
+
+        /* ===== MODAL ===== */
+        .modal-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 0;
+        }
+
+        .modal-header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 20px;
+        }
+
+        .modal-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-primary);
+        }
+
+        .modal-title::before {
+            content: '▶';
+            color: var(--accent-yellow);
+            font-size: 0.7rem;
+        }
+
+        .btn-close {
+            filter: invert(1);
+            opacity: 0.5;
+        }
+
+        .btn-close:hover { opacity: 1; }
+
+        .modal-body {
+            padding: 20px;
+            background: var(--bg-primary);
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            padding: 16px 20px;
+        }
+
+        /* ===== ROLE SECTION ===== */
+        .role-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .role-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .role-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--accent-yellow);
+            letter-spacing: 1px;
+        }
+
+        .role-name::before {
+            content: 'ROLE:';
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-right: 8px;
+            font-size: 0.7rem;
+        }
+
+        .delete-role-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px 8px;
+            transition: color 0.15s ease;
+        }
+
+        .delete-role-btn:hover { color: var(--danger); }
+
+        .role-body { padding: 16px; }
+
+        .guide-section { margin-bottom: 16px; }
+
+        .guide-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+
+        .guide-textarea {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 12px;
+            font-size: 0.85rem;
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .guide-textarea:focus {
+            outline: none;
+            border-color: var(--accent-yellow);
+        }
+
+        /* ===== ITEM CARDS ===== */
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .item-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            display: flex;
+            overflow: hidden;
+            transition: border-color 0.15s ease;
+        }
+
+        .item-card:hover { border-color: var(--text-muted); }
+
+        .item-image-wrap {
+            width: 100px;
+            min-width: 100px;
+            height: 100px;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .item-image-wrap::after {
+            content: '⤢';
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            background: rgba(0,0,0,0.7);
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+
+        .item-image-wrap:hover::after { opacity: 1; }
+
+        .item-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.2s ease;
+        }
+
+        .item-image-wrap:hover .item-img { transform: scale(1.05); }
+
+        .item-details {
+            flex: 1;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .item-name {
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .status-select {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 10px;
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .status-select:focus {
+            outline: none;
+            border-color: var(--accent-yellow);
+        }
+
+        .status-select.status-preparing { border-left: 3px solid var(--text-muted); }
+        .status-select.status-submitted { border-left: 3px solid var(--info); }
+        .status-select.status-ok { border-left: 3px solid var(--success); }
+        .status-select.status-ng { border-left: 3px solid var(--danger); }
+        .status-select.status-none { border-left: 3px solid var(--warning); }
+
+        .item-actions { margin-top: 8px; }
+
+        .delete-item-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.65rem;
+            padding: 4px 10px;
+            cursor: pointer;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all 0.15s ease;
+        }
+
+        .delete-item-btn:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        /* ===== BUTTONS ===== */
+        .add-item-btn {
+            width: 100%;
+            background: transparent;
+            border: 1px dashed var(--border-color);
+            color: var(--text-secondary);
+            padding: 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .add-item-btn:hover {
+            border-color: var(--accent-yellow);
+            color: var(--accent-yellow);
+            background: rgba(245, 197, 24, 0.05);
+        }
+
+        .add-item-btn i { margin-right: 8px; }
+
+        .add-role-btn {
+            width: 100%;
+            background: var(--accent-yellow);
+            border: none;
+            color: var(--bg-primary);
+            padding: 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .add-role-btn:hover {
+            background: var(--accent-amber);
+        }
+
+        /* ===== EMPTY STATE ===== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-state-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        /* ===== LOADING ===== */
+        #loadingOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 10, 0.9);
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .loading-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent-yellow);
+            letter-spacing: 2px;
+        }
+
+        .spinner-border {
+            color: var(--accent-yellow) !important;
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cast-btn { animation: fadeIn 0.3s ease backwards; }
+        .cast-grid .cast-btn:nth-child(1) { animation-delay: 0.02s; }
+        .cast-grid .cast-btn:nth-child(2) { animation-delay: 0.04s; }
+        .cast-grid .cast-btn:nth-child(3) { animation-delay: 0.06s; }
+        .cast-grid .cast-btn:nth-child(4) { animation-delay: 0.08s; }
+        .cast-grid .cast-btn:nth-child(5) { animation-delay: 0.10s; }
+        .cast-grid .cast-btn:nth-child(6) { animation-delay: 0.12s; }
+        .cast-grid .cast-btn:nth-child(7) { animation-delay: 0.14s; }
+        .cast-grid .cast-btn:nth-child(8) { animation-delay: 0.16s; }
+    </style>
+</head>
+<body>
+
+<div id="authScreen">
+    <div class="auth-container">
+        <div class="system-title">BACKSTAGE SYSTEM</div>
+        <h1 class="main-title">COSTUME CTRL</h1>
+        <p class="subtitle">出演者・スタッフ専用 衣裳管理システム</p>
+        <button id="loginBtn" class="login-btn">
+            <i class="bi bi-google"></i> SIGN IN WITH GOOGLE
+        </button>
+    </div>
+</div>
+
+<div id="mainScreen">
+    <div class="header-bar">
+        <div class="header-title">
+            <i class="bi bi-hanger icon"></i>
+            <span>COSTUME CTRL</span>
+            <span class="cast-count">42 CAST</span>
+        </div>
+        <button id="logoutBtn" class="logout-btn">LOGOUT</button>
+    </div>
+    <div id="castList"></div>
+</div>
+
+<div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-fullscreen-sm-down modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">詳細</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer">
+                <button class="add-role-btn" onclick="addRoleSection()">+ ADD NEW ROLE</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="loadingOverlay">
+    <div class="spinner-border" role="status"></div>
+    <div class="loading-text">UPLOADING...</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+    import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-storage.js";
+
+    // ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
+    // 【重要】ここにあなたのFirebaseの鍵を貼り付けてください
+    // ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
+const firebaseConfig = {
+  apiKey: "AIzaSyDnqrGEM73GxtBpTJp02ZLHHPtMgToHRtk",
+  authDomain: "familymusicalcostume.firebaseapp.com",
+  projectId: "familymusicalcostume",
+  storageBucket: "familymusicalcostume.firebasestorage.app",
+  messagingSenderId: "1088141435267",
+  appId: "1:1088141435267:web:a5c1542c07ae0e0abcd6b6",
+  measurementId: "G-ZKMP1MCP83"
+};
+    // ↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    let currentUser = null;
+    let currentCastName = "";
+    let currentCastData = null;
+
+    const CAST_DATA = {
+        "GUEST": [
+            "袋小路林檎", "美津乃あわ", "美鈴", "福澤音羽", "川嶋芙優", "椎木ちなつ", "満腹満", "中島康博"
+        ],
+        "合格者": [
+            "中田彩和", "岡本結芽", "島野七羽", "川崎羽唯", "鳴滝なのは", "松本澄怜", "小山直大", "山本結芽",
+            "吉田慧", "荒木詩織", "誉田汐理", "権野陸", "山本結愛", "松本杏音", "大田眞由紀", "鳴滝ほのか",
+            "山口真弥", "加藤舞子", "榎原紬", "吉本翔咲音", "小田彩乃", "立石真子", "水森優貴", "吉本美翔子",
+            "高塚真梨子", "清水睦", "東山久仁子", "福田人規", "谷口明代", "長野純子"
+        ],
+        "大学生": [
+            "波部寿美", "永柳玲華", "山本真依", "荒木真結子"
+        ]
+    };
+
+    const STATUS_OPTS = ["準備中", "写真提出済", "OK（確定）", "NG（再提出）", "持っていません"];
+    const STATUS_MAP = {
+        "準備中": "status-preparing",
+        "写真提出済": "status-submitted",
+        "OK（確定）": "status-ok",
+        "NG（再提出）": "status-ng",
+        "持っていません": "status-none"
+    };
+
+    const authScreen = document.getElementById('authScreen');
+    const mainScreen = document.getElementById('mainScreen');
+    const castListDiv = document.getElementById('castList');
+    const modalBody = document.getElementById('modalBody');
+    const modalTitle = document.getElementById('modalTitle');
+    const detailModal = new bootstrap.Modal(document.getElementById('detailModal'));
+    const loadingOverlay = document.getElementById('loadingOverlay');
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+        signInWithPopup(auth, new GoogleAuthProvider()).catch(alert);
+    });
+    document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        if (user) {
+            authScreen.style.display = 'none';
+            mainScreen.style.display = 'block';
+            renderCastList();
+        } else {
+            authScreen.style.display = 'flex';
+            mainScreen.style.display = 'none';
+        }
+    });
+
+    function renderCastList() {
+        castListDiv.innerHTML = '';
+        Object.entries(CAST_DATA).forEach(([group, names]) => {
+            const sectionLabel = document.createElement('div');
+            sectionLabel.className = 'section-label';
+            sectionLabel.textContent = group.toUpperCase();
+            castListDiv.appendChild(sectionLabel);
+
+            const grid = document.createElement('div');
+            grid.className = 'cast-grid';
+            
+            names.forEach((name, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'cast-btn';
+                btn.style.animationDelay = `${idx * 0.02}s`;
+                btn.innerHTML = `
+                    <div class="cast-group">${group}</div>
+                    <div class="cast-name">${name}</div>
+                `;
+                btn.onclick = () => openCastModal(group, name);
+                grid.appendChild(btn);
+            });
+            
+            castListDiv.appendChild(grid);
+        });
+    }
+
+    window.openCastModal = async (group, name) => {
+        currentCastName = `${group}_${name}`;
+        modalTitle.innerText = `${name}`;
+        modalBody.innerHTML = '<div class="text-center py-5"><div class="spinner-border"></div></div>';
+        detailModal.show();
+
+        onSnapshot(doc(db, "cast_data", currentCastName), (docSnap) => {
+            currentCastData = docSnap.exists() ? docSnap.data() : { roles: [] };
+            renderDetailView();
+        });
+    };
+
+    function renderDetailView() {
+        modalBody.innerHTML = '';
+        if (!currentCastData.roles || currentCastData.roles.length === 0) {
+            modalBody.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i class="bi bi-inbox"></i></div>
+                    <div class="empty-state-text">NO ROLES REGISTERED<br>下のボタンから役を追加してください</div>
+                </div>
+            `;
+            return;
+        }
+
+        currentCastData.roles.forEach((role, roleIdx) => {
+            const roleDiv = document.createElement('div');
+            roleDiv.className = 'role-section';
+            
+            let itemsHtml = '';
+            if (role.items && role.items.length > 0) {
+                role.items.forEach((item, itemIdx) => {
+                    const statusClass = STATUS_MAP[item.status] || '';
+                    let options = STATUS_OPTS.map(opt => 
+                        `<option value="${opt}" ${item.status === opt ? 'selected' : ''}>${opt}</option>`
+                    ).join('');
+                    
+                    itemsHtml += `
+                        <div class="item-card">
+                            <div class="item-image-wrap">
+                                <a href="${item.imageUrl}" target="_blank">
+                                    <img src="${item.imageUrl}" class="item-img">
+                                </a>
+                            </div>
+                            <div class="item-details">
+                                <div>
+                                    <div class="item-name">${item.name}</div>
+                                    <select class="status-select ${statusClass}" 
+                                        onchange="updateItemStatus(${roleIdx}, ${itemIdx}, this.value)">
+                                        ${options}
+                                    </select>
+                                </div>
+                                <div class="item-actions">
+                                    <button class="delete-item-btn" onclick="deleteItem(${roleIdx}, ${itemIdx})">DELETE</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            roleDiv.innerHTML = `
+                <div class="role-header">
+                    <div class="role-name">${role.roleName}</div>
+                    <button class="delete-role-btn" onclick="deleteRole(${roleIdx})"><i class="bi bi-trash"></i></button>
+                </div>
+                <div class="role-body">
+                    <div class="guide-section">
+                        <div class="guide-label">// ADMIN GUIDE</div>
+                        <textarea class="guide-textarea" onchange="updateAdminGuide(${roleIdx}, this.value)">${role.adminGuide || ''}</textarea>
+                    </div>
+                    <div class="items-grid">${itemsHtml}</div>
+                    <button class="add-item-btn" onclick="triggerFileUpload(${roleIdx})">
+                        <i class="bi bi-camera"></i> ADD ITEM PHOTO
+                    </button>
+                    <input type="file" id="fileInput_${roleIdx}" hidden accept="image/*" onchange="uploadItem(${roleIdx}, this)">
+                </div>
+            `;
+            modalBody.appendChild(roleDiv);
+        });
+    }
+
+    window.addRoleSection = async () => {
+        const roleName = prompt("役名を入力してください（例：白沢、ハルカス）");
+        if (!roleName) return;
+        
+        const newRole = { roleName: roleName, adminGuide: "", items: [] };
+        const newData = { roles: [...(currentCastData.roles || []), newRole] };
+        await setDoc(doc(db, "cast_data", currentCastName), newData, { merge: true });
+    };
+
+    window.triggerFileUpload = (roleIdx) => document.getElementById(`fileInput_${roleIdx}`).click();
+
+    window.uploadItem = async (roleIdx, input) => {
+        if (!input.files[0]) return;
+        const file = input.files[0];
+        const itemName = prompt("このアイテムは何ですか？（例：Yシャツ、スニーカー）");
+        if (!itemName) { input.value = ''; return; }
+
+        showLoading(true);
+        try {
+            const storageRef = ref(storage, `images/${currentCastName}/${Date.now()}_${file.name}`);
+            await uploadBytes(storageRef, file);
+            const url = await getDownloadURL(storageRef);
+
+            const newItem = { name: itemName, imageUrl: url, status: "準備中", createdAt: Date.now() };
+            const newRoles = [...currentCastData.roles];
+            newRoles[roleIdx].items.push(newItem);
+            
+            await setDoc(doc(db, "cast_data", currentCastName), { roles: newRoles }, { merge: true });
+        } catch (e) {
+            console.error(e);
+            alert("アップロード失敗: " + e.message);
+        }
+        showLoading(false);
+        input.value = '';
+    };
+
+    window.updateItemStatus = async (roleIdx, itemIdx, newStatus) => {
+        const newRoles = [...currentCastData.roles];
+        newRoles[roleIdx].items[itemIdx].status = newStatus;
+        await updateDoc(doc(db, "cast_data", currentCastName), { roles: newRoles });
+    };
+
+    window.updateAdminGuide = async (roleIdx, text) => {
+        const newRoles = [...currentCastData.roles];
+        newRoles[roleIdx].adminGuide = text;
+        await updateDoc(doc(db, "cast_data", currentCastName), { roles: newRoles });
+    };
+
+    window.deleteItem = async (roleIdx, itemIdx) => {
+        if(!confirm("このアイテムを削除しますか？")) return;
+        const newRoles = [...currentCastData.roles];
+        newRoles[roleIdx].items.splice(itemIdx, 1);
+        await updateDoc(doc(db, "cast_data", currentCastName), { roles: newRoles });
+    };
+
+    window.deleteRole = async (roleIdx) => {
+        if(!confirm("役ごと全て削除しますか？")) return;
+        const newRoles = [...currentCastData.roles];
+        newRoles.splice(roleIdx, 1);
+        await updateDoc(doc(db, "cast_data", currentCastName), { roles: newRoles });
+    };
+
+    function showLoading(show) { loadingOverlay.style.display = show ? 'flex' : 'none'; }
+</script>
+</body>
+</html>
